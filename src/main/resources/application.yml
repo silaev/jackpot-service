@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: jackpot-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:58250}
+    consumer:
+      group-id: jackpot-processor-group
+      key-deserializer: org.apache.kafka.common.serialization.LongSerializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.LongSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      retries: 3
+    listener:
+      auto-startup: true
+  datasource:
+    url: jdbc:postgresql://localhost:59519/test?loggerLevel=OFF
+    driverClassName: org.postgresql.Driver
+    username: test
+    password: test
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+app:
+  kafka:
+    topic: jackpot-bets
+    partitions: 3
+    dlq-topic: jackpot-bets.DLT
+  job:
+    bet-outbox-reader:
+      fixed-delay: PT30S
+      enabled: true
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework.kafka: INFO
